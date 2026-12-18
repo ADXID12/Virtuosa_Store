@@ -56,7 +56,19 @@
         </div>
     </main>
 
-<script>
+    <footer class="footer">
+        <div class="redes-sociales">
+            <a href="https://www.instagram.com/virtuosa_store_23" target="_blank" rel="noopener noreferrer" class="enlace-red">
+                Instagram
+            </a>
+            <a href="https://api.whatsapp.com/send?phone=50489609159&text=Hola%2C%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20Virtuosa%20Store." target="_blank" rel="noopener noreferrer" class="enlace-red">
+                WhatsApp
+            </a>
+        </div>
+        <p class="copyright">© 2026 Virtuosa Store. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
         // Número de WhatsApp de la tienda (504 + los 8 dígitos, sin espacios ni guiones)
         const numeroWhatsApp = '50489609159';
 
@@ -67,8 +79,9 @@
             const boton = tarjeta.querySelector('.boton-chico');
 
             const mensaje = `Hola, me interesa ${nombre} (${precio}) de Virtuosa Store.`;
-            boton.href = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
+            boton.href = `https://api.whatsapp.com/send?phone=${numeroWhatsApp}&text=${encodeURIComponent(mensaje)}`;
             boton.target = '_blank'; // Abre WhatsApp en una pestaña nueva
+            boton.rel = 'noopener noreferrer';
         });
 
         // 2. Cargar los productos que subió Marell desde admin.html ya con su enlace a WhatsApp
@@ -77,7 +90,7 @@
 
         productosGuardados.forEach(prod => {
             const mensaje = `Hola, me interesa ${prod.nombre} (L. ${prod.precio}) de Virtuosa Store.`;
-            const urlWhatsApp = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
+            const urlWhatsApp = `https://api.whatsapp.com/send?phone=${numeroWhatsApp}&text=${encodeURIComponent(mensaje)}`;
 
             const tarjeta = document.createElement('div');
             tarjeta.className = 'tarjeta-producto';
@@ -86,7 +99,7 @@
                 <h3>${prod.nombre}</h3>
                 <p class="descripcion">${prod.descripcion}</p>
                 <span class="precio">L. ${prod.precio}</span>
-                <a href="${urlWhatsApp}" target="_blank" class="boton boton-chico">Lo quiero</a>
+                <a href="${urlWhatsApp}" target="_blank" rel="noopener noreferrer" class="boton boton-chico">Lo quiero</a>
             `;
             grid.appendChild(tarjeta);
         });
