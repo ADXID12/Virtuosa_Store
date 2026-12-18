@@ -3,49 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión - Virtuosa Store</title>
+    <title>Acceso Admin - Virtuosa Store</title>
+    <link rel="icon" type="image/jpeg" href="logoPrincipal_VS.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/jpeg" href="logoPrincipal_VS.jpg">
 </head>
 <body>
-    <a href="index.html" class="btn-admin">← Inicio</a>
+    <header class="header-catalogo">
+        <a href="index.html" class="volver">← Volver al inicio</a>
+        <div class="marca-header">
+            <img src="logoPrincipal_VS.jpg" alt="Logo Virtuosa Store" class="logo-pequeno">
+            <span>Virtuosa Store</span>
+        </div>
+    </header>
 
     <div class="contenedor contenedor-login">
-        <img src="logoPrincipal_VS.jpg" alt="Logo Virtuosa Store" class="logo-login">
         <h1>Acceso Admin</h1>
-        <p>Inicia sesión para gestionar los productos de Virtuosa Store.</p>
+        <p>Ingresa tus credenciales para gestionar el catálogo.</p>
 
         <form id="form-login" class="form-login">
             <div class="campo">
-                <label for="usuario">Usuario</label>
-                <input type="text" id="usuario" placeholder="Ej. marell" required>
+                <label for="correo">Correo electrónico</label>
+                <input type="email" id="correo" placeholder="correo@ejemplo.com" required>
             </div>
-
             <div class="campo">
                 <label for="password">Contraseña</label>
                 <input type="password" id="password" placeholder="••••••••" required>
             </div>
-
-            <button type="submit" class="boton btn-completo">Ingresar</button>
+            <button type="submit" class="boton btn-completo">Entrar</button>
         </form>
+        <p id="mensaje-error" style="color: #ff9aa2; margin-top: 15px; display: none;"></p>
     </div>
 
-    <script>
-        document.getElementById('form-login').addEventListener('submit', function(e) {
-            e.preventDefault(); // Evita que la página se recargue
+    <script type="module">
+        import { auth } from "./firebase-config.js";
+        import { signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-            const usuario = document.getElementById('usuario').value.trim().toLowerCase();
-            const password = document.getElementById('password').value;
+        // Si ya tiene sesión activa, la envía directo al panel
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                window.location.href = "admin.html";
+            }
+        });
 
-            // Credenciales de prueba (puedes cambiarlas cuando gustes)
-            if (usuario === 'marell' && password === 'virtuosa') {
-                localStorage.setItem('sesionAdmin', 'activa');
-                window.location.href = 'admin.html';
-            } else {
-                alert('Usuario o contraseña incorrectos. Prueba con: marell / virtuosa');
+        document.getElementById("form-login").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const correo = document.getElementById("correo").value.trim();
+            const password = document.getElementById("password").value;
+            const errorMsg = document.getElementById("mensaje-error");
+            errorMsg.style.display = "none";
+
+            try {
+                await signInWithEmailAndPassword(auth, correo, password);
+                window.location.href = "admin.html";
+            } catch (error) {
+                errorMsg.textContent = "Correo o contraseña incorrectos.";
+                errorMsg.style.display = "block";
             }
         });
     </script>

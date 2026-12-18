@@ -4,17 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catálogo - Virtuosa Store</title>
+    <link rel="icon" type="image/jpeg" href="logoPrincipal_VS.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/jpeg" href="logoPrincipal_VS.jpg">
 </head>
 <body>
-    <!-- Fondo oscuro cuando se abre el menú lateral -->
     <div id="sidebar-overlay" class="sidebar-overlay"></div>
 
-    <!-- Barra lateral de navegación y categorías -->
     <aside id="sidebar" class="sidebar">
         <div class="sidebar-header">
             <h3>Virtuosa Store</h3>
@@ -27,12 +25,9 @@
         <a href="login.html" class="sidebar-link">Acceso Admin</a>
 
         <p class="sidebar-titulo-seccion">Categorías</p>
-        <div id="lista-categorias-sidebar">
-            <!-- Se llena automáticamente desde localStorage -->
-        </div>
+        <div id="lista-categorias-sidebar"></div>
     </aside>
 
-    <!-- Barra superior -->
     <header class="header-catalogo">
         <button id="btn-abrir-menu" class="btn-menu">☰ Menú</button>
         <div class="marca-header">
@@ -44,10 +39,8 @@
     <main class="seccion-catalogo">
         <h1 id="titulo-catalogo">Nuestro Catálogo</h1>
         <p class="subtitulo">Explora nuestras colecciones disponibles.</p>
-
-        <!-- Cuadrícula de productos -->
         <div class="grid-productos" id="grid-productos">
-            <!-- Se carga dinámicamente con JavaScript -->
+            <p style="grid-column: 1 / -1; opacity: 0.75;">Cargando productos...</p>
         </div>
     </main>
 
@@ -63,94 +56,66 @@
         <p class="copyright">© 2026 Virtuosa Store. Todos los derechos reservados.</p>
     </footer>
 
-    <script>
-        const numeroWhatsApp = '50489609159';
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // Control de la barra lateral
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebar-overlay');
-        function abrirMenu() {
-            sidebar.classList.add('abierto');
-            overlay.classList.add('activo');
-        }
-        function cerrarMenu() {
-            sidebar.classList.remove('abierto');
-            overlay.classList.remove('activo');
-        }
-        document.getElementById('btn-abrir-menu').addEventListener('click', abrirMenu);
-        document.getElementById('btn-cerrar-menu').addEventListener('click', cerrarMenu);
-        overlay.addEventListener('click', cerrarMenu);
+        const numeroWhatsApp = "50489609159";
+        let todosLosProductos = [];
+        let categorias = [];
 
-        // Productos de ejemplo fijos + los subidos por Marell
-        const productosEjemplo = [
-            { nombre: 'Producto Estrella', categoria: 'Ropa', descripcion: 'Descripción breve del artículo o colección.', precio: '450.00', imagen: null },
-            { nombre: 'Edición Limitada', categoria: 'Accesorios', descripcion: 'Descripción breve del artículo o colección.', precio: '600.00', imagen: null },
-            { nombre: 'Colección Clásica', categoria: 'General', descripcion: 'Descripción breve del artículo o colección.', precio: '380.00', imagen: null }
-        ];
-        const productosGuardados = JSON.parse(localStorage.getItem('productosVS')) || [];
-        const todosLosProductos = [...productosEjemplo, ...productosGuardados];
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebar-overlay");
+        const abrirMenu = () => { sidebar.classList.add("abierto"); overlay.classList.add("activo"); };
+        const cerrarMenu = () => { sidebar.classList.remove("abierto"); overlay.classList.remove("activo"); };
+        document.getElementById("btn-abrir-menu").addEventListener("click", abrirMenu);
+        document.getElementById("btn-cerrar-menu").addEventListener("click", cerrarMenu);
+        overlay.addEventListener("click", cerrarMenu);
 
-        // Cargar categorías en la barra lateral
-        function cargarCategoriasSidebar(categoriaActiva = 'Todas') {
-            const guardadas = JSON.parse(localStorage.getItem('categoriasVS'));
-            const categorias = (guardadas && guardadas.length > 0) ? guardadas : ['Ropa', 'Accesorios', 'General'];
-            const contenedor = document.getElementById('lista-categorias-sidebar');
-            contenedor.innerHTML = '';
+        function cargarCategoriasSidebar(categoriaActiva = "Todas") {
+            const contenedor = document.getElementById("lista-categorias-sidebar");
+            contenedor.innerHTML = "";
 
-            // Botón "Todas"
-            const btnTodas = document.createElement('button');
-            btnTodas.className = 'sidebar-link' + (categoriaActiva === 'Todas' ? ' activo' : '');
-            btnTodas.textContent = 'Todas';
-            btnTodas.onclick = () => {
-                filtrarProductos('Todas');
-                cerrarMenu();
-            };
+            const btnTodas = document.createElement("button");
+            btnTodas.className = "sidebar-link" + (categoriaActiva === "Todas" ? " activo" : "");
+            btnTodas.textContent = "Todas";
+            btnTodas.onclick = () => { filtrarProductos("Todas"); cerrarMenu(); };
             contenedor.appendChild(btnTodas);
 
-            // Botón por cada categoría
-            categorias.forEach(cat => {
-                const btn = document.createElement('button');
-                btn.className = 'sidebar-link' + (categoriaActiva === cat ? ' activo' : '');
+            categorias.forEach((cat) => {
+                const btn = document.createElement("button");
+                btn.className = "sidebar-link" + (categoriaActiva === cat ? " activo" : "");
                 btn.textContent = cat;
-                btn.onclick = () => {
-                    filtrarProductos(cat);
-                    cerrarMenu();
-                };
+                btn.onclick = () => { filtrarProductos(cat); cerrarMenu(); };
                 contenedor.appendChild(btn);
             });
         }
 
-        // Mostrar productos según la categoría seleccionada
         function filtrarProductos(categoria) {
-            const grid = document.getElementById('grid-productos');
-            const titulo = document.getElementById('titulo-catalogo');
-            titulo.textContent = categoria === 'Todas' ? 'Nuestro Catálogo' : categoria;
+            const grid = document.getElementById("grid-productos");
+            const titulo = document.getElementById("titulo-catalogo");
+            titulo.textContent = categoria === "Todas" ? "Nuestro Catálogo" : categoria;
 
-            const filtrados = categoria === 'Todas'
+            const filtrados = categoria === "Todas"
                 ? todosLosProductos
-                : todosLosProductos.filter(p => (p.categoria || 'General') === categoria);
+                : todosLosProductos.filter((p) => (p.categoria || "General") === categoria);
 
-            grid.innerHTML = '';
-
+            grid.innerHTML = "";
             if (filtrados.length === 0) {
                 grid.innerHTML = '<p style="grid-column: 1 / -1; opacity: 0.8;">No hay productos en esta categoría todavía.</p>';
                 cargarCategoriasSidebar(categoria);
                 return;
             }
 
-            filtrados.forEach(prod => {
+            filtrados.forEach((prod) => {
                 const mensaje = `Hola, me interesa ${prod.nombre} (L. ${prod.precio}) de Virtuosa Store.`;
                 const urlWhatsApp = `https://api.whatsapp.com/send?phone=${numeroWhatsApp}&text=${encodeURIComponent(mensaje)}`;
 
-                const bloqueImagen = prod.imagen
-                    ? `<img src="${prod.imagen}" alt="${prod.nombre}" class="foto-producto">`
-                    : `<div class="imagen-placeholder">Foto ${prod.nombre}</div>`;
-
-                const tarjeta = document.createElement('div');
-                tarjeta.className = 'tarjeta-producto';
+                const tarjeta = document.createElement("div");
+                tarjeta.className = "tarjeta-producto";
                 tarjeta.innerHTML = `
-                    ${bloqueImagen}
-                    <span class="etiqueta-categoria">${prod.categoria || 'General'}</span>
+                    <img src="${prod.imagen}" alt="${prod.nombre}" class="foto-producto">
+                    <span class="etiqueta-categoria">${prod.categoria || "General"}</span>
                     <h3>${prod.nombre}</h3>
                     <p class="descripcion">${prod.descripcion}</p>
                     <span class="precio">L. ${prod.precio}</span>
@@ -162,8 +127,17 @@
             cargarCategoriasSidebar(categoria);
         }
 
-        // Carga inicial
-        filtrarProductos('Todas');
+        async function iniciar() {
+            const catSnap = await getDocs(collection(db, "categorias"));
+            categorias = catSnap.docs.map((d) => d.data().nombre);
+
+            const prodSnap = await getDocs(query(collection(db, "productos"), orderBy("creado", "desc")));
+            todosLosProductos = prodSnap.docs.map((d) => d.data());
+
+            filtrarProductos("Todas");
+        }
+
+        iniciar();
     </script>
 </body>
 </html>
