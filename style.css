@@ -568,3 +568,77 @@ p {
     border-radius: 12px;
     margin-bottom: 8px;
 }
+
+/* === AJUSTES VISUALES Y ANIMACIONES === */
+@keyframes aparecerSuave {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tarjeta-producto {
+    animation: aparecerSuave 0.4s ease forwards;
+    overflow: hidden;
+}
+
+/* Zoom sutil en la foto del producto al pasar el mouse */
+.foto-producto {
+    transition: transform 0.35s ease;
+}
+
+.tarjeta-producto:hover .foto-producto {
+    transform: scale(1.04);
+}
+
+/* Barra de scroll con los colores de Virtuosa Store */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--vino-oscuro);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--dorado);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--dorado-brillo);
+}
+
+/* === DISEÑO RESPONSIVE PARA CELULARES === */
+@media (max-width: 600px) {
+    h1 {
+        font-size: 1.7rem;
+        letter-spacing: 2px;
+    }
+
+    .header-catalogo {
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-between;
+    }
+
+    .marca-header span {
+        font-size: 0.95rem;
+    }
+
+    .grid-productos {
+        grid-template-columns: 1fr;
+    }
+
+    .contenedor {
+        padding: 30px 18px;
+    }
+
+    .item-admin-producto {
+        flex-wrap: wrap;
+    }
+}
