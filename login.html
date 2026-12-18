@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Virtuosa Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a href="index.html" class="btn-admin">← Inicio</a>
+
+    <div class="contenedor contenedor-login">
+        <img src="logoPrincipal_VS.jpg" alt="Logo Virtuosa Store" class="logo-login">
+        <h1>Acceso Admin</h1>
+        <p>Inicia sesión para gestionar los productos de Virtuosa Store.</p>
+
+        <form id="form-login" class="form-login">
+            <div class="campo">
+                <label for="usuario">Usuario</label>
+                <input type="text" id="usuario" placeholder="Ej. marell" required>
+            </div>
+
+            <div class="campo">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="boton btn-completo">Ingresar</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('form-login').addEventListener('submit', function(e) {
+            e.preventDefault(); // Evita que la página se recargue
+
+            const usuario = document.getElementById('usuario').value.trim().toLowerCase();
+            const password = document.getElementById('password').value;
+
+            // Credenciales de prueba (puedes cambiarlas cuando gustes)
+            if (usuario === 'marell' && password === 'virtuosa') {
+                localStorage.setItem('sesionAdmin', 'activa');
+                window.location.href = 'admin.html';
+            } else {
+                alert('Usuario o contraseña incorrectos. Prueba con: marell / virtuosa');
+            }
+        });
+    </script>
+</body>
+</html>

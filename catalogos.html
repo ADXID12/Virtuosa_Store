@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - Virtuosa Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Barra superior con el logo y botón para volver -->
+    <header class="header-catalogo">
+        <a href="index.html" class="volver">← Volver al inicio</a>
+        <div class="marca-header">
+            <img src="logoPrincipal_VS.jpg" alt="Logo Virtuosa Store" class="logo-pequeno">
+            <span>Virtuosa Store</span>
+        </div>
+    </header>
+
+    <main class="seccion-catalogo">
+        <h1>Nuestro Catálogo</h1>
+        <p class="subtitulo">Explora nuestras colecciones disponibles.</p>
+
+        <!-- Cuadrícula de productos -->
+        <div class="grid-productos">
+            
+            <!-- Tarjeta de Producto 1 -->
+            <div class="tarjeta-producto">
+                <div class="imagen-placeholder">Foto Producto 1</div>
+                <h3>Producto Estrella</h3>
+                <p class="descripcion">Descripción breve del artículo o colección.</p>
+                <span class="precio">L. 450.00</span>
+                <a href="#" class="boton boton-chico">Lo quiero</a>
+            </div>
+
+            <!-- Tarjeta de Producto 2 -->
+            <div class="tarjeta-producto">
+                <div class="imagen-placeholder">Foto Producto 2</div>
+                <h3>Edición Limitada</h3>
+                <p class="descripcion">Descripción breve del artículo o colección.</p>
+                <span class="precio">L. 600.00</span>
+                <a href="#" class="boton boton-chico">Lo quiero</a>
+            </div>
+
+            <!-- Tarjeta de Producto 3 -->
+            <div class="tarjeta-producto">
+                <div class="imagen-placeholder">Foto Producto 3</div>
+                <h3>Colección Clásica</h3>
+                <p class="descripcion">Descripción breve del artículo o colección.</p>
+                <span class="precio">L. 380.00</span>
+                <a href="#" class="boton boton-chico">Lo quiero</a>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const grid = document.querySelector('.grid-productos');
+        const productosGuardados = JSON.parse(localStorage.getItem('productosVS')) || [];
+
+        productosGuardados.forEach(prod => {
+            const tarjeta = document.createElement('div');
+            tarjeta.className = 'tarjeta-producto';
+            tarjeta.innerHTML = `
+                <img src="${prod.imagen}" alt="${prod.nombre}" class="foto-producto">
+                <h3>${prod.nombre}</h3>
+                <p class="descripcion">${prod.descripcion}</p>
+                <span class="precio">L. ${prod.precio}</span>
+                <a href="#" class="boton boton-chico">Lo quiero</a>
+            `;
+            grid.appendChild(tarjeta);
+        });
+    </script>
+</body>
+</html>

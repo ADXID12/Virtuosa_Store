@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - Virtuosa Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header-catalogo">
+        <a href="catalogo.html" class="volver">Ver Catálogo →</a>
+        <div class="marca-header">
+            <img src="logoPrincipal_VS.jpg" alt="Logo Virtuosa Store" class="logo-pequeno">
+            <span>Panel de Marell</span>
+        </div>
+        <button id="btn-cerrar-sesion" class="btn-admin-static">Cerrar Sesión</button>
+    </header>
+
+    <div class="contenedor contenedor-login" style="max-width: 500px;">
+        <h1>Nuevo Producto</h1>
+        <p>Sube la foto y los detalles para agregarlo al catálogo.</p>
+
+        <form id="form-producto" class="form-login">
+            <div class="campo">
+                <label for="nombre">Nombre del producto</label>
+                <input type="text" id="nombre" placeholder="Ej. Vestido Dorado" required>
+            </div>
+
+            <div class="campo">
+                <label for="descripcion">Descripción breve</label>
+                <input type="text" id="descripcion" placeholder="Ej. Tallas S, M y L disponibles" required>
+            </div>
+
+            <div class="campo">
+                <label for="precio">Precio (Lempiras)</label>
+                <input type="number" id="precio" placeholder="Ej. 550" step="0.01" required>
+            </div>
+
+            <div class="campo">
+                <label for="imagen">Foto del producto</label>
+                <input type="file" id="imagen" accept="image/*" required>
+            </div>
+
+            <button type="submit" class="boton btn-completo">Subir Producto</button>
+        </form>
+        <p id="mensaje-exito" style="color: #e6cc9c; margin-top: 15px; display: none;">¡Producto agregado con éxito!</p>
+    </div>
+
+    <script>
+        // Proteger la página: si no ha iniciado sesión, la regresa al login
+        if (localStorage.getItem('sesionAdmin') !== 'activa') {
+            window.location.href = 'login.html';
+        }
+
+        // Botón cerrar sesión
+        document.getElementById('btn-cerrar-sesion').addEventListener('click', function() {
+            localStorage.removeItem('sesionAdmin');
+            window.location.href = 'index.html';
+        });
+
+        // Guardar producto nuevo con la foto convertida para localStorage
+        document.getElementById('form-producto').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const nombre = document.getElementById('nombre').value;
+            const descripcion = document.getElementById('descripcion').value;
+            const precio = parseFloat(document.getElementById('precio').value).toFixed(2);
+            const archivo = document.getElementById('imagen').files[0];
+
+            const lector = new FileReader();
+            lector.onload = function(evento) {
+                const nuevoProducto = {
+                    nombre: nombre,
+                    descripcion: descripcion,
+                    precio: precio,
+                    imagen: evento.target.result
+                };
+
+                // Traer los productos guardados o crear una lista vacía
+                const productos = JSON.parse(localStorage.getItem('productosVS')) || [];
+                productos.push(nuevoProducto);
+                localStorage.setItem('productosVS', JSON.stringify(productos));
+
+                // Mostrar mensaje y limpiar formulario
+                document.getElementById('form-producto').reset();
+                const mensaje = document.getElementById('mensaje-exito');
+                mensaje.style.display = 'block';
+                setTimeout(() => mensaje.style.display = 'none', 3000);
+            };
+            lector.readAsDataURL(archivo);
+        });
+    </script>
+</body>
+</html>
