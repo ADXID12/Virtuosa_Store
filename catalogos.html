@@ -10,9 +10,30 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Barra superior con el logo y botón para volver -->
+    <!-- Fondo oscuro cuando se abre el menú lateral -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- Barra lateral de navegación y categorías -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h3>Virtuosa Store</h3>
+            <button id="btn-cerrar-menu" class="btn-cerrar-menu" aria-label="Cerrar menú">×</button>
+        </div>
+
+        <p class="sidebar-titulo-seccion">Navegación</p>
+        <a href="index.html" class="sidebar-link">Inicio</a>
+        <a href="catalogos.html" class="sidebar-link">Catálogo completo</a>
+        <a href="login.html" class="sidebar-link">Acceso Admin</a>
+
+        <p class="sidebar-titulo-seccion">Categorías</p>
+        <div id="lista-categorias-sidebar">
+            <!-- Se llena automáticamente desde localStorage -->
+        </div>
+    </aside>
+
+    <!-- Barra superior -->
     <header class="header-catalogo">
-        <a href="index.html" class="volver">← Volver al inicio</a>
+        <button id="btn-abrir-menu" class="btn-menu">☰ Menú</button>
         <div class="marca-header">
             <img src="logoPrincipal_VS.jpg" alt="Logo Virtuosa Store" class="logo-pequeno">
             <span>Virtuosa Store</span>
@@ -20,39 +41,12 @@
     </header>
 
     <main class="seccion-catalogo">
-        <h1>Nuestro Catálogo</h1>
+        <h1 id="titulo-catalogo">Nuestro Catálogo</h1>
         <p class="subtitulo">Explora nuestras colecciones disponibles.</p>
 
         <!-- Cuadrícula de productos -->
-        <div class="grid-productos">
-            
-            <!-- Tarjeta de Producto 1 -->
-            <div class="tarjeta-producto">
-                <div class="imagen-placeholder">Foto Producto 1</div>
-                <h3>Producto Estrella</h3>
-                <p class="descripcion">Descripción breve del artículo o colección.</p>
-                <span class="precio">L. 450.00</span>
-                <a href="#" class="boton boton-chico">Lo quiero</a>
-            </div>
-
-            <!-- Tarjeta de Producto 2 -->
-            <div class="tarjeta-producto">
-                <div class="imagen-placeholder">Foto Producto 2</div>
-                <h3>Edición Limitada</h3>
-                <p class="descripcion">Descripción breve del artículo o colección.</p>
-                <span class="precio">L. 600.00</span>
-                <a href="#" class="boton boton-chico">Lo quiero</a>
-            </div>
-
-            <!-- Tarjeta de Producto 3 -->
-            <div class="tarjeta-producto">
-                <div class="imagen-placeholder">Foto Producto 3</div>
-                <h3>Colección Clásica</h3>
-                <p class="descripcion">Descripción breve del artículo o colección.</p>
-                <span class="precio">L. 380.00</span>
-                <a href="#" class="boton boton-chico">Lo quiero</a>
-            </div>
-
+        <div class="grid-productos" id="grid-productos">
+            <!-- Se carga dinámicamente con JavaScript -->
         </div>
     </main>
 
@@ -69,40 +63,106 @@
     </footer>
 
     <script>
-        // Número de WhatsApp de la tienda (504 + los 8 dígitos, sin espacios ni guiones)
         const numeroWhatsApp = '50489609159';
 
-        // 1. Conectar los botones "Lo quiero" de las tarjetas fijas (las de ejemplo)
-        document.querySelectorAll('.tarjeta-producto').forEach(tarjeta => {
-            const nombre = tarjeta.querySelector('h3').textContent;
-            const precio = tarjeta.querySelector('.precio').textContent;
-            const boton = tarjeta.querySelector('.boton-chico');
+        // Control de la barra lateral
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        function abrirMenu() {
+            sidebar.classList.add('abierto');
+            overlay.classList.add('activo');
+        }
+        function cerrarMenu() {
+            sidebar.classList.remove('abierto');
+            overlay.classList.remove('activo');
+        }
+        document.getElementById('btn-abrir-menu').addEventListener('click', abrirMenu);
+        document.getElementById('btn-cerrar-menu').addEventListener('click', cerrarMenu);
+        overlay.addEventListener('click', cerrarMenu);
 
-            const mensaje = `Hola, me interesa ${nombre} (${precio}) de Virtuosa Store.`;
-            boton.href = `https://api.whatsapp.com/send?phone=${numeroWhatsApp}&text=${encodeURIComponent(mensaje)}`;
-            boton.target = '_blank'; // Abre WhatsApp en una pestaña nueva
-            boton.rel = 'noopener noreferrer';
-        });
-
-        // 2. Cargar los productos que subió Marell desde admin.html ya con su enlace a WhatsApp
-        const grid = document.querySelector('.grid-productos');
+        // Productos de ejemplo fijos + los subidos por Marell
+        const productosEjemplo = [
+            { nombre: 'Producto Estrella', categoria: 'Ropa', descripcion: 'Descripción breve del artículo o colección.', precio: '450.00', imagen: null },
+            { nombre: 'Edición Limitada', categoria: 'Accesorios', descripcion: 'Descripción breve del artículo o colección.', precio: '600.00', imagen: null },
+            { nombre: 'Colección Clásica', categoria: 'General', descripcion: 'Descripción breve del artículo o colección.', precio: '380.00', imagen: null }
+        ];
         const productosGuardados = JSON.parse(localStorage.getItem('productosVS')) || [];
+        const todosLosProductos = [...productosEjemplo, ...productosGuardados];
 
-        productosGuardados.forEach(prod => {
-            const mensaje = `Hola, me interesa ${prod.nombre} (L. ${prod.precio}) de Virtuosa Store.`;
-            const urlWhatsApp = `https://api.whatsapp.com/send?phone=${numeroWhatsApp}&text=${encodeURIComponent(mensaje)}`;
+        // Cargar categorías en la barra lateral
+        function cargarCategoriasSidebar(categoriaActiva = 'Todas') {
+            const guardadas = JSON.parse(localStorage.getItem('categoriasVS'));
+            const categorias = (guardadas && guardadas.length > 0) ? guardadas : ['Ropa', 'Accesorios', 'General'];
+            const contenedor = document.getElementById('lista-categorias-sidebar');
+            contenedor.innerHTML = '';
 
-            const tarjeta = document.createElement('div');
-            tarjeta.className = 'tarjeta-producto';
-            tarjeta.innerHTML = `
-                <img src="${prod.imagen}" alt="${prod.nombre}" class="foto-producto">
-                <h3>${prod.nombre}</h3>
-                <p class="descripcion">${prod.descripcion}</p>
-                <span class="precio">L. ${prod.precio}</span>
-                <a href="${urlWhatsApp}" target="_blank" rel="noopener noreferrer" class="boton boton-chico">Lo quiero</a>
-            `;
-            grid.appendChild(tarjeta);
-        });
+            // Botón "Todas"
+            const btnTodas = document.createElement('button');
+            btnTodas.className = 'sidebar-link' + (categoriaActiva === 'Todas' ? ' activo' : '');
+            btnTodas.textContent = 'Todas';
+            btnTodas.onclick = () => {
+                filtrarProductos('Todas');
+                cerrarMenu();
+            };
+            contenedor.appendChild(btnTodas);
+
+            // Botón por cada categoría
+            categorias.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'sidebar-link' + (categoriaActiva === cat ? ' activo' : '');
+                btn.textContent = cat;
+                btn.onclick = () => {
+                    filtrarProductos(cat);
+                    cerrarMenu();
+                };
+                contenedor.appendChild(btn);
+            });
+        }
+
+        // Mostrar productos según la categoría seleccionada
+        function filtrarProductos(categoria) {
+            const grid = document.getElementById('grid-productos');
+            const titulo = document.getElementById('titulo-catalogo');
+            titulo.textContent = categoria === 'Todas' ? 'Nuestro Catálogo' : categoria;
+
+            const filtrados = categoria === 'Todas'
+                ? todosLosProductos
+                : todosLosProductos.filter(p => (p.categoria || 'General') === categoria);
+
+            grid.innerHTML = '';
+
+            if (filtrados.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1 / -1; opacity: 0.8;">No hay productos en esta categoría todavía.</p>';
+                cargarCategoriasSidebar(categoria);
+                return;
+            }
+
+            filtrados.forEach(prod => {
+                const mensaje = `Hola, me interesa ${prod.nombre} (L. ${prod.precio}) de Virtuosa Store.`;
+                const urlWhatsApp = `https://api.whatsapp.com/send?phone=${numeroWhatsApp}&text=${encodeURIComponent(mensaje)}`;
+
+                const bloqueImagen = prod.imagen
+                    ? `<img src="${prod.imagen}" alt="${prod.nombre}" class="foto-producto">`
+                    : `<div class="imagen-placeholder">Foto ${prod.nombre}</div>`;
+
+                const tarjeta = document.createElement('div');
+                tarjeta.className = 'tarjeta-producto';
+                tarjeta.innerHTML = `
+                    ${bloqueImagen}
+                    <span class="etiqueta-categoria">${prod.categoria || 'General'}</span>
+                    <h3>${prod.nombre}</h3>
+                    <p class="descripcion">${prod.descripcion}</p>
+                    <span class="precio">L. ${prod.precio}</span>
+                    <a href="${urlWhatsApp}" target="_blank" rel="noopener noreferrer" class="boton boton-chico">Lo quiero</a>
+                `;
+                grid.appendChild(tarjeta);
+            });
+
+            cargarCategoriasSidebar(categoria);
+        }
+
+        // Carga inicial
+        filtrarProductos('Todas');
     </script>
 </body>
 </html>
