@@ -56,11 +56,29 @@
         </div>
     </main>
 
-    <script>
+<script>
+        // Número de WhatsApp de la tienda (504 + los 8 dígitos, sin espacios ni guiones)
+        const numeroWhatsApp = '50489609159';
+
+        // 1. Conectar los botones "Lo quiero" de las tarjetas fijas (las de ejemplo)
+        document.querySelectorAll('.tarjeta-producto').forEach(tarjeta => {
+            const nombre = tarjeta.querySelector('h3').textContent;
+            const precio = tarjeta.querySelector('.precio').textContent;
+            const boton = tarjeta.querySelector('.boton-chico');
+
+            const mensaje = `Hola, me interesa ${nombre} (${precio}) de Virtuosa Store.`;
+            boton.href = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
+            boton.target = '_blank'; // Abre WhatsApp en una pestaña nueva
+        });
+
+        // 2. Cargar los productos que subió Marell desde admin.html ya con su enlace a WhatsApp
         const grid = document.querySelector('.grid-productos');
         const productosGuardados = JSON.parse(localStorage.getItem('productosVS')) || [];
 
         productosGuardados.forEach(prod => {
+            const mensaje = `Hola, me interesa ${prod.nombre} (L. ${prod.precio}) de Virtuosa Store.`;
+            const urlWhatsApp = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
+
             const tarjeta = document.createElement('div');
             tarjeta.className = 'tarjeta-producto';
             tarjeta.innerHTML = `
@@ -68,7 +86,7 @@
                 <h3>${prod.nombre}</h3>
                 <p class="descripcion">${prod.descripcion}</p>
                 <span class="precio">L. ${prod.precio}</span>
-                <a href="#" class="boton boton-chico">Lo quiero</a>
+                <a href="${urlWhatsApp}" target="_blank" class="boton boton-chico">Lo quiero</a>
             `;
             grid.appendChild(tarjeta);
         });

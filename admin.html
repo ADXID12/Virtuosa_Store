@@ -11,7 +11,7 @@
 </head>
 <body>
     <header class="header-catalogo">
-        <a href="catalogo.html" class="volver">Ver Catálogo →</a>
+        <a href="catalogos.html" class="volver">Ver Catálogo →</a>
         <div class="marca-header">
             <img src="logoPrincipal_VS.jpg" alt="Logo Virtuosa Store" class="logo-pequeno">
             <span>Panel de Marell</span>
@@ -19,7 +19,7 @@
         <button id="btn-cerrar-sesion" class="btn-admin-static">Cerrar Sesión</button>
     </header>
 
-    <div class="contenedor contenedor-login" style="max-width: 500px;">
+    <div class="contenedor contenedor-login" style="max-width: 500px; margin-bottom: 30px;">
         <h1>Nuevo Producto</h1>
         <p>Sube la foto y los detalles para agregarlo al catálogo.</p>
 
@@ -49,6 +49,14 @@
         <p id="mensaje-exito" style="color: #e6cc9c; margin-top: 15px; display: none;">¡Producto agregado con éxito!</p>
     </div>
 
+    <!-- Lista de productos para poder eliminarlos -->
+    <div class="contenedor" style="max-width: 700px; width: 100%; margin-bottom: 40px;">
+        <h2 style="font-family: 'Cinzel', serif; color: var(--dorado-brillo); margin-bottom: 15px;">Productos subidos</h2>
+        <div id="lista-admin-productos" class="lista-admin">
+            <!-- Aquí se cargan automáticamente los productos -->
+        </div>
+    </div>
+
     <script>
         // Proteger la página: si no ha iniciado sesión, la regresa al login
         if (localStorage.getItem('sesionAdmin') !== 'activa') {
@@ -61,7 +69,44 @@
             window.location.href = 'index.html';
         });
 
-        // Guardar producto nuevo con la foto convertida para localStorage
+        // Función para mostrar los productos guardados en el panel con su botón Eliminar
+        function mostrarProductosAdmin() {
+            const contenedorLista = document.getElementById('lista-admin-productos');
+            const productos = JSON.parse(localStorage.getItem('productosVS')) || [];
+
+            if (productos.length === 0) {
+                contenedorLista.innerHTML = '<p style="opacity: 0.75; margin-bottom: 0;">Aún no has subido productos.</p>';
+                return;
+            }
+
+            contenedorLista.innerHTML = '';
+            productos.forEach((prod, index) => {
+                const item = document.createElement('div');
+                item.className = 'item-admin-producto';
+                item.innerHTML = `
+                    <img src="${prod.imagen}" alt="${prod.nombre}" class="miniatura-admin">
+                    <div class="info-admin">
+                        <strong>${prod.nombre}</strong>
+                        <span>L. ${prod.precio}</span>
+                    </div>
+                    <button class="btn-eliminar" onclick="eliminarProducto(${index})">Eliminar</button>
+                `;
+                contenedorLista.appendChild(item);
+            });
+        }
+
+        // Función para eliminar un producto por su posición
+        function eliminarProducto(index) {
+            const confirmar = confirm('¿Segura que quieres eliminar este producto?');
+            if (!confirmar) return;
+
+            const productos = JSON.parse(localStorage.getItem('productosVS')) || [];
+            productos.splice(index, 1);
+            localStorage.setItem('productosVS', JSON.stringify(productos));
+            mostrarProductosAdmin();
+        }
+
+        // Guardar producto nuevo
         document.getElementById('form-producto').addEventListener('submit', function(e) {
             e.preventDefault();
 
@@ -79,19 +124,22 @@
                     imagen: evento.target.result
                 };
 
-                // Traer los productos guardados o crear una lista vacía
                 const productos = JSON.parse(localStorage.getItem('productosVS')) || [];
                 productos.push(nuevoProducto);
                 localStorage.setItem('productosVS', JSON.stringify(productos));
 
-                // Mostrar mensaje y limpiar formulario
                 document.getElementById('form-producto').reset();
                 const mensaje = document.getElementById('mensaje-exito');
                 mensaje.style.display = 'block';
                 setTimeout(() => mensaje.style.display = 'none', 3000);
+
+                mostrarProductosAdmin(); // Actualiza la lista al instante
             };
             lector.readAsDataURL(archivo);
         });
+
+        // Cargar la lista apenas se abre la página
+        mostrarProductosAdmin();
     </script>
 </body>
 </html>
